@@ -184,3 +184,21 @@ location /app/ {
 14 успешных проверок аудита и код 0. При публикации 5000 на всех интерфейсах
 аудит возвращает 1; после опыта возвращена безопасная конфигурация.
 Снимок 05-docker-compose сохраняет проект, базу и Nginx для следующей работы.
+
+## 10. Ansible
+
+Проект находится в `ansible/`. Инвентарь bootstrap.ini описывает учётную запись student для чистого стенда. На действующей Ubuntu Server 24.04 используется prod.ini с учётной записью devops и проверкой ключа хоста. Адрес Host-only — 192.168.56.101, порт SSH — 2222.
+
+Роль base управляет системными зависимостями и Docker. Роль ssh настраивает ключ, sudo и UFW. Роль nginx публикует HTTP на 80/tcp. Роль app разворачивает ghcr.io/hehekutov/devops-ci-app по полному SHA. Контейнер привязан к 127.0.0.1:5001, поскольку порт 5000 занят проектом предыдущей работы. Тег исходного образа — bb9376ee6e07cfdc1f8d210e3082572f9f0f4ae5. В контрольной работе конвейер передаёт SHA через app_tag.
+
+```bash
+cd ansible
+ansible-galaxy collection install -r requirements.yml
+ansible-inventory --graph
+ansible-playbook site.yml --syntax-check
+ansible-playbook site.yml
+ansible-playbook verify.yml
+curl --fail http://192.168.56.101/health
+```
+
+На чистом стенде начальную настройку запускают через inventory/bootstrap.ini с --ask-pass и --ask-become-pass, затем переходят на prod. Для работающей VM повторный site.yml приводит её к заданному состоянию, а verify.yml проверяет состояние без изменений.

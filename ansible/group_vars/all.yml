@@ -1,0 +1,6 @@
+---
+app_image: "ghcr.io/hehekutov/devops-ci-app"
+app_tag: "{{ lookup('env', 'DEVOPS_APP_SHA') | default('bb9376ee6e07cfdc1f8d210e3082572f9f0f4ae5', true) }}"
+app_container_name: devops-ci-app
+app_host_port: 5001
+app_internal_port: 5000
